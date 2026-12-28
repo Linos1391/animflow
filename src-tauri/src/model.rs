@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::BTreeMap,
     ffi::OsString,
     fs,
     io::{self, ErrorKind},
@@ -237,10 +237,10 @@ impl Project {
 #[tauri::command]
 pub fn get_projects<R: Runtime>(
     app: AppHandle<R>,
-) -> Result<HashMap<String, Option<OsString>>, BackendError> {
+) -> Result<BTreeMap<String, Option<OsString>>, BackendError> {
     let app_path = &Project::_app_path(&app)?;
 
-    let mut projects: HashMap<String, Option<OsString>> = HashMap::new();
+    let mut projects: BTreeMap<String, Option<OsString>> = BTreeMap::new();
     for entry in app_path.read_dir()? {
         let entry = entry?;
         if entry.file_type()?.is_dir() {
@@ -258,6 +258,7 @@ pub fn get_projects<R: Runtime>(
             }
         }
     }
+    
 
     Ok(projects)
 }
