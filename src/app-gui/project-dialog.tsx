@@ -175,7 +175,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 										</ContextMenuItem>
 									</ContextMenuContent>
 								</ContextMenu>
-								{onRename ? (
+								{onRename && onRename === project_name ? (
 									<form
 										onSubmit={async (e) => {
 											e.preventDefault();
