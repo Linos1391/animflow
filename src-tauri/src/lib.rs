@@ -1,0 +1,43 @@
+pub mod blockly;
+// pub mod converter;
+pub mod error;
+pub mod extension;
+pub mod model;
+
+use std::sync::Mutex;
+
+#[derive(Debug, Default)]
+pub struct GlobalState {
+    pub project: Mutex<Option<model::Project>>,
+    pub frames: Mutex<Vec<model::Frame>>,
+    pub attributes: Mutex<model::Attributes>,
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(tauri_plugin_log::log::LevelFilter::Info)
+                .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(3))
+                .build(),
+        )
+        .plugin(tauri_plugin_dialog::init())
+        .manage(GlobalState::default())
+        .invoke_handler(tauri::generate_handler![
+            model::get_projects,
+            model::get_valid_project,
+            model::open_project,
+            model::create_project,
+            model::close_project,
+            model::rename_project,
+            model::duplicate_project,
+            model::remove_project,
+            extension::supported_extensions,
+            blockly::update_workspace_json,
+            blockly::load_workspace_json,
+            // animflow::converter::upload_files,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
