@@ -17,7 +17,7 @@ use image::{
     AnimationDecoder, ImageFormat, ImageReader,
 };
 use std::{fs::File, io::BufReader, path::Path};
-use tauri::{AppHandle, Manager, Runtime, State};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 
 //FIXME - Important: Change all state to unwrap for safely panics.
@@ -123,11 +123,7 @@ async fn upload_video<R: Runtime>(
     Ok((frames, attributes))
 }
 
-async fn upload_file<R: Runtime>(
-    app: &AppHandle<R>,
-    state: &State<'_, AnimflowState>,
-    file_path: &str,
-) -> Result<(), BackendError> {
+async fn upload_file<R: Runtime>(app: &AppHandle<R>, file_path: &str) -> Result<(), BackendError> {
     let path: &Path = Path::new(file_path);
 
     let file_ext: &str = &path
@@ -149,11 +145,12 @@ async fn upload_file<R: Runtime>(
 
     if !upload_frames.is_empty() {
         let mut frames: std::sync::MutexGuard<'_, Vec<AnimflowFrame>> =
-            state.frames.lock().map_err(|_| BackendError::StateLock)?;
+            app.state::<GlobalState>().frames.lock().unwrap();
         frames.extend(upload_frames);
     }
 
-    let mut attributes: std::sync::MutexGuard<'_, AnimflowAttributes> = state
+    let mut attributes: std::sync::MutexGuard<'_, AnimflowAttributes> = app
+        .state::<GlobalState>()
         .attributes
         .lock()
         .map_err(|_| BackendError::StateLock)?;
@@ -165,10 +162,7 @@ async fn upload_file<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn upload_files<R: Runtime>(
-    app: AppHandle<R>,
-    state: State<'_, AnimflowState>,
-) -> Result<(), BackendError> {
+pub async fn upload_files<R: Runtime>(app: AppHandle<R>) -> Result<(), BackendError> {
     if let Some(file_paths) = app
         .dialog()
         .file()

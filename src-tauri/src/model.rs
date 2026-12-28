@@ -289,30 +289,27 @@ pub fn get_valid_project<R: Runtime>(
 #[tauri::command]
 pub async fn open_project<R: Runtime>(
     app: AppHandle<R>,
-    state: tauri::State<'_, GlobalState>,
     project_name: &str,
 ) -> Result<(), BackendError> {
-    *state.project.lock().unwrap() = Some(Project::open(&app, project_name)?);
+    *app.state::<GlobalState>().project.lock().unwrap() = Some(Project::open(&app, project_name)?);
     Ok(())
 }
 
 #[tauri::command]
 pub async fn create_project<R: Runtime>(
     app: AppHandle<R>,
-    state: tauri::State<'_, GlobalState>,
     project_name: &str,
 ) -> Result<(), BackendError> {
-    *state.project.lock().unwrap() = Some(Project::create(&app, project_name)?);
+    *app.state::<GlobalState>().project.lock().unwrap() = Some(Project::create(&app, project_name)?);
     Ok(())
 }
 
 #[tauri::command]
 pub async fn close_project<R: Runtime>(
-    _app: AppHandle<R>,
-    state: tauri::State<'_, GlobalState>,
+    app: AppHandle<R>,
 ) -> Result<(), BackendError> {
     log::debug!("Start: Close project");
-    let project = state.project.lock().unwrap().take().ok_or_else(|| {
+    let project = app.state::<GlobalState>().project.lock().unwrap().take().ok_or_else(|| {
         BackendError::IoError(io::Error::new(
             io::ErrorKind::NotFound,
             "Cannot find project",
