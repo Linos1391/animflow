@@ -102,9 +102,7 @@ pub struct Project {
 impl Project {
     fn _app_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, BackendError> {
         let app_path = app.path().app_local_data_dir()?.join(APP_DIR);
-        if !app_path.exists() {
-            fs::create_dir(&app_path)?;
-        }
+        fs::create_dir(&app_path).ok();
         Ok(app_path)
     }
 
@@ -145,6 +143,10 @@ impl Project {
 
         log::debug!("Finish: Write to file {}", path_display);
         Ok(())
+    }
+
+    pub fn get_project_path(&self) -> &Path {
+        &self.project_path
     }
 
     pub fn _frames_path(parent_path: &Path) -> PathBuf {
