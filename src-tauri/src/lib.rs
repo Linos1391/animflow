@@ -3,6 +3,7 @@ pub mod blockly;
 pub mod error;
 pub mod extension;
 pub mod model;
+pub mod project;
 
 use std::sync::Mutex;
 
@@ -25,14 +26,14 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(GlobalState::default())
         .invoke_handler(tauri::generate_handler![
-            model::get_projects,
-            model::get_valid_project,
-            model::open_project,
-            model::create_project,
-            model::close_project,
-            model::rename_project,
-            model::duplicate_project,
-            model::remove_project,
+            project::get_projects,
+            project::get_valid_project,
+            project::open_project,
+            project::create_project,
+            project::close_project,
+            project::rename_project,
+            project::duplicate_project,
+            project::remove_project,
             extension::supported_extensions,
             blockly::update_workspace_json,
             blockly::load_workspace_json,
