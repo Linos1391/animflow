@@ -10,11 +10,30 @@ pub mod test;
 
 use std::sync::Mutex;
 
+use tauri::Runtime;
+
 #[derive(Debug, Default)]
 pub struct GlobalState {
     pub project: Mutex<Option<model::Project>>,
     pub frames: Mutex<Vec<model::Frame>>,
     pub attributes: Mutex<model::Attributes>,
+}
+
+pub fn get_invoke_handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + 'static {
+    tauri::generate_handler![
+        project::get_projects,
+        project::get_valid_project,
+        project::open_project,
+        project::create_project,
+        project::close_project,
+        project::rename_project,
+        project::duplicate_project,
+        project::remove_project,
+        extension::supported_extensions,
+        blockly::update_workspace_json,
+        blockly::load_workspace_json,
+        // animflow::converter::upload_files,
+    ]
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -28,20 +47,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .manage(GlobalState::default())
-        .invoke_handler(tauri::generate_handler![
-            project::get_projects,
-            project::get_valid_project,
-            project::open_project,
-            project::create_project,
-            project::close_project,
-            project::rename_project,
-            project::duplicate_project,
-            project::remove_project,
-            extension::supported_extensions,
-            blockly::update_workspace_json,
-            blockly::load_workspace_json,
-            // animflow::converter::upload_files,
-        ])
+        .invoke_handler(get_invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
