@@ -18,7 +18,7 @@ async fn test_update_workspace() {
         .unwrap()
         .get_workspace_path()
         .unwrap();
-    let json_data = serde_json::json!("{'test': 'something'}");
+    let json_data = serde_json::json!({"test": "something"});
 
     // when project exists.
     blockly::update_workspace_json(app.handle().to_owned(), json_data.clone())
@@ -75,7 +75,7 @@ async fn test_load_workspace() {
         .unwrap()
         .get_workspace_path()
         .unwrap();
-    let json_data = serde_json::json!("{'test': 'something'}");
+    let json_data = serde_json::json!({"test": "something"});
 
     // when workspace exists.
     fs::write(

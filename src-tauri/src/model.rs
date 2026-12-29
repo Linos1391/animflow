@@ -220,7 +220,7 @@ impl Project {
             Ok(_) => {
                 fs::write(
                     &workspace_path,
-                    serde_json::to_string_pretty(&serde_json::json!("{}"))?,
+                    serde_json::to_string_pretty(&serde_json::json!({}))?,
                 )?;
                 Ok(workspace_path)
             }
