@@ -39,14 +39,20 @@ pub struct Frame {
     customize: Option<Attributes>,
 }
 impl Frame {
-    /// Create new frame if the index is valid.
+    /// Create new frame if the index is valid. Put index as None for auto-select.
     pub fn new(project: &Project, frame_file: &str, index: Option<usize>) -> Option<Self> {
         if let Ok(frames_path) = project.get_frames_path() {
             let frame_path = frames_path.join(frame_file);
             fs::create_dir(&frame_path).ok();
 
             let chosen_index = match index {
-                Some(index) => index,
+                Some(index) => {
+                    if index > 0 {
+                        index
+                    } else {
+                        return None;
+                    }
+                }
                 None => match Self::get_valid_index(project, frame_file, None) {
                     Ok(index) => index,
                     Err(_) => return None,
@@ -62,6 +68,29 @@ impl Frame {
             })
         } else {
             None
+        }
+    }
+
+    pub fn get_frame(
+        &self,
+        project: &Project,
+    ) -> Result<(&usize, &str, &str, Option<&Attributes>), BackendError> {
+        self.get_frame_path(project)?;
+        Ok((&self.index, &self.x, &self.y, self.customize.as_ref()))
+    }
+
+    pub fn get_frame_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
+        let index_path = project
+            .get_frames_path()?
+            .join(&self.frame_file)
+            .join(self.index.to_string());
+        if index_path.is_file() {
+            Ok(index_path)
+        } else {
+            Err(BackendError::IoError(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("The frame {} of {} not found", self.index, self.frame_file),
+            )))
         }
     }
 
@@ -82,24 +111,9 @@ impl Frame {
         Ok(valid_index)
     }
 
-    pub fn get_index_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
-        let index_path = project
-            .get_frames_path()?
-            .join(&self.frame_file)
-            .join(self.index.to_string());
-        if index_path.is_file() {
-            Ok(index_path)
-        } else {
-            Err(BackendError::IoError(io::Error::new(
-                io::ErrorKind::NotFound,
-                format!("The frame {} of {} not found", self.index, self.frame_file),
-            )))
-        }
-    }
-
     pub fn swap_frame(project: &Project, a: &mut Self, b: &mut Self) -> Result<(), BackendError> {
-        let file_a = a.get_index_path(project)?;
-        let file_b = b.get_index_path(project)?;
+        let file_a = a.get_frame_path(project)?;
+        let file_b = b.get_frame_path(project)?;
 
         // Create a temporary path in the same directory so rename stays on the same filesystem
         let tmp_file = file_a.with_extension(TMP_EXT);
@@ -117,39 +131,6 @@ impl Frame {
         b.index = temp_index;
 
         Ok(())
-    }
-
-    pub fn get_frame_path(&self, project: &Project) -> Option<PathBuf> {
-        log::debug!("Start: Receive frame with index {}", self.index);
-        match project.get_frames_path() {
-            Ok(frames_path) => {
-                if self.index > 0 {
-                    let index_path: PathBuf = frames_path.join(frame_format!(self.index));
-                    if index_path.exists() {
-                        log::debug!(
-                            "Finish: Receive frame with index {}: {}",
-                            self.index,
-                            index_path.display()
-                        );
-                        return Some(index_path);
-                    }
-                }
-            }
-            _ => {}
-        }
-        log::debug!("Fail: Receive frame with index {}", self.index);
-        None
-    }
-    pub fn get_frame(
-        &self,
-        project: &Project,
-    ) -> Option<(&usize, &str, &str, Option<&Attributes>)> {
-        // Debug log is already in `get_frame_path`
-        if self.get_frame_path(project).is_some() {
-            Some((&self.index, &self.x, &self.y, self.customize.as_ref()))
-        } else {
-            None
-        }
     }
 }
 
