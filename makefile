@@ -19,7 +19,7 @@ dev: ## Run Tauri in development
 
 test: ## Test the codebase
 	cargo install cargo-llvm-cov;
-	cd src-tauri; cargo llvm-cov --html --open --ignore-filename-regex "(^|/)(lib|main)\.rs$$";
+	cd src-tauri; cargo llvm-cov --html --ignore-filename-regex "(^|/)(lib|main)\.rs$$" -- --test-threads=1;
 
 # 	Quick note: to later opt out and clean machine:
 # 		cargo uninstall cargo-llvm-cov

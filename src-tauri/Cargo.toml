@@ -29,6 +29,14 @@ tauri-plugin-dialog = "2"
 zip = "9.9.0"
 tauri-plugin-log = "2"
 
+[dev-dependencies]
+tauri = { version = "2.12.3", features = ["test"] }
+tokio = { version = "1.55.1", features = ["macros", "rt"] }
+animflow = { path = ".", features = ["test"] }
+
+[features]
+test = []
+
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
 codegen-units = 1

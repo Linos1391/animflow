@@ -83,7 +83,7 @@ impl Frame {
         let index_path = project
             .get_frames_path()?
             .join(&self.frame_file)
-            .join(self.index.to_string());
+            .join(frame_format!(self.index));
         if index_path.is_file() {
             Ok(index_path)
         } else {
@@ -199,7 +199,7 @@ impl Project {
     /// Return a valid frames path.
     pub fn get_frames_path(&self) -> Result<PathBuf, BackendError> {
         log::debug!("Obtain frames directory path");
-        let frames_path = Self::_frames_path(&self.project_path);
+        let frames_path = Self::_frames_path(self.get_project_path());
         match fs::create_dir(&frames_path) {
             Ok(()) => Ok(frames_path),
             Err(e) if e.kind() == ErrorKind::AlreadyExists && frames_path.is_dir() => {
@@ -215,9 +215,15 @@ impl Project {
     /// Return a valid workspace path.
     pub fn get_workspace_path(&self) -> Result<PathBuf, BackendError> {
         log::debug!("Obtain workspace file path");
-        let workspace_path = Self::_workspace_path(&self.project_path);
+        let workspace_path = Self::_workspace_path(self.get_project_path());
         match fs::File::create_new(&workspace_path) {
-            Ok(_) => Ok(workspace_path),
+            Ok(_) => {
+                fs::write(
+                    &workspace_path,
+                    serde_json::to_string_pretty(&serde_json::json!("{}"))?,
+                )?;
+                Ok(workspace_path)
+            }
             Err(e) if e.kind() == ErrorKind::AlreadyExists && workspace_path.is_file() => {
                 Ok(workspace_path)
             }
@@ -277,5 +283,153 @@ impl Project {
                 project_error_format!(project_path),
             )))
         }
+    }
+}
+
+// FIXME - A lot should be dropped after converter.rs is implemented.
+#[cfg(test)]
+mod tests {
+    use std::{
+        assert_matches, fs,
+        io::{self, Write},
+    };
+
+    use super::{Frame, Project};
+    use crate::{error::BackendError, model::TMP_EXT, test::TestContext};
+
+    const TEST_FRAME_FILE: &str = "__test_frame_file";
+
+    #[test]
+    fn test_frame_new() {
+        let test_context = TestContext::new().unwrap();
+        let project = test_context.create_separate_project().unwrap();
+
+        // make frame with auto-select
+        assert_matches!(Frame::new(&project, TEST_FRAME_FILE, None).unwrap(),
+            Frame {
+                ref frame_file,
+                index: 1,
+                ref x,
+                ref y,
+                customize: None,
+            }
+            if frame_file == TEST_FRAME_FILE && x == "0" && y == "0"
+        );
+        // make frame with a chosen index
+        assert_matches!(Frame::new(&project, TEST_FRAME_FILE, Some(10)).unwrap(),
+            Frame {
+                ref frame_file,
+                index: 10,
+                ref x,
+                ref y,
+                customize: None,
+            }
+            if frame_file == TEST_FRAME_FILE && x == "0" && y == "0"
+        );
+        // make frame with a chosen invalid index
+        assert_eq!(Frame::new(&project, TEST_FRAME_FILE, Some(0)), None);
+        // make frame while there is no frames path existed.
+        test_context.clean_up().unwrap();
+        assert_eq!(Frame::new(&project, TEST_FRAME_FILE, None), None);
+    }
+
+    #[test]
+    fn test_frame_get_valid_index() {
+        let test_context = TestContext::new().unwrap();
+        let project = test_context.create_separate_project().unwrap();
+
+        // start from default (which is 1)
+        assert_eq!(
+            Frame::get_valid_index(&project, TEST_FRAME_FILE, None).unwrap(),
+            1
+        );
+        // start from 1, skip through 1->4 and we got 5.
+        let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
+        fs::create_dir_all(&test_frame_path).unwrap();
+        for index in 1..5 {
+            fs::File::create_new(test_frame_path.join(frame_format!(index))).unwrap();
+        }
+        assert_eq!(
+            Frame::get_valid_index(&project, TEST_FRAME_FILE, Some(1)).unwrap(),
+            5
+        );
+        test_context.clean_up().unwrap();
+    }
+
+    #[test]
+    fn test_frame_getter() {
+        let test_context = TestContext::new().unwrap();
+        let project = test_context.create_separate_project().unwrap();
+
+        const TEST_INDEX: usize = 1;
+        // get when frame not existed. Should throw error
+        let frame = Frame::new(&project, TEST_FRAME_FILE, Some(TEST_INDEX)).unwrap();
+        assert_matches!(
+            frame.get_frame(&project),
+            Err(BackendError::IoError(error))
+            if error.kind() == io::ErrorKind::NotFound
+            && error.to_string() == format!("The frame {} of {} not found", TEST_INDEX, TEST_FRAME_FILE)
+        );
+        // get when frame is exist. Should provide all items.
+        let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
+        fs::create_dir_all(&test_frame_path).unwrap();
+        fs::File::create_new(test_frame_path.join(frame_format!(TEST_INDEX))).unwrap();
+        assert_matches!(
+            frame.get_frame(&project).unwrap(),
+            (&TEST_INDEX, "0", "0", None)
+        );
+        test_context.clean_up().unwrap();
+    }
+
+    #[test]
+    fn test_frame_swap() {
+        let test_context = TestContext::new().unwrap();
+        let project = test_context.create_separate_project().unwrap();
+
+        const TEST_INDEX: &[usize] = &[1, 2];
+
+        let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
+        fs::create_dir_all(&test_frame_path).unwrap();
+        for index in 1..=2 {
+            fs::File::create_new(test_frame_path.join(frame_format!(index)))
+                .unwrap()
+                .write(&TEST_INDEX[index - 1].to_le_bytes())
+                .unwrap();
+        }
+
+        let mut frame_a = Frame::new(&project, TEST_FRAME_FILE, Some(TEST_INDEX[0])).unwrap();
+        let mut frame_b = Frame::new(&project, TEST_FRAME_FILE, Some(TEST_INDEX[1])).unwrap();
+        Frame::swap_frame(&project, &mut frame_a, &mut frame_b).unwrap();
+
+        assert_eq!(frame_a.index, TEST_INDEX[1]);
+        assert_eq!(frame_b.index, TEST_INDEX[0]);
+        assert_eq!(
+            fs::read(test_frame_path.join(frame_format!(TEST_INDEX[0]))).unwrap(),
+            TEST_INDEX[1].to_le_bytes().to_vec()
+        );
+        assert_eq!(
+            fs::read(test_frame_path.join(frame_format!(TEST_INDEX[1]))).unwrap(),
+            TEST_INDEX[0].to_le_bytes().to_vec()
+        );
+        test_context.clean_up().unwrap();
+    }
+
+    #[test]
+    fn test_project_remove_tmp() {
+        let test_context = TestContext::new().unwrap();
+        let project = test_context.create_separate_project().unwrap();
+        let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
+
+        let tmp_dir = test_frame_path.with_added_extension(TMP_EXT);
+        let tmp_file = test_frame_path.join(frame_format!(1)).with_added_extension(TMP_EXT);
+
+        fs::create_dir_all(test_frame_path).unwrap();
+        fs::create_dir_all(&tmp_dir).unwrap();
+        fs::File::create_new(&tmp_file).unwrap();
+
+        Project::_remove_tmp(project.get_project_path()).unwrap();
+        assert_eq!(tmp_dir.exists(), false);
+        assert_eq!(tmp_file.exists(), false);
+        test_context.clean_up().unwrap();
     }
 }

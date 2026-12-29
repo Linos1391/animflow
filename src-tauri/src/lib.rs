@@ -5,6 +5,9 @@ pub mod extension;
 pub mod model;
 pub mod project;
 
+#[cfg(any(test, feature = "test"))]
+pub mod test;
+
 use std::sync::Mutex;
 
 #[derive(Debug, Default)]
