@@ -1,6 +1,5 @@
 use std::{
-    fs,
-    io::{self, ErrorKind},
+    fs, io,
     path::{Path, PathBuf},
 };
 use tauri::{AppHandle, Manager, Runtime};
@@ -200,13 +199,10 @@ impl Project {
     pub fn get_frames_path(&self) -> Result<PathBuf, BackendError> {
         log::debug!("Obtain frames directory path");
         let frames_path = Self::_frames_path(self.get_project_path());
-        match fs::create_dir(&frames_path) {
-            Ok(()) => Ok(frames_path),
-            Err(e) if e.kind() == ErrorKind::AlreadyExists && frames_path.is_dir() => {
-                Ok(frames_path)
-            }
-            Err(e) => Err(BackendError::IoError(e)),
+        if !frames_path.is_dir() {
+            fs::create_dir(&frames_path)?;
         }
+        Ok(frames_path)
     }
 
     fn _workspace_path(parent_path: &Path) -> PathBuf {
@@ -216,19 +212,13 @@ impl Project {
     pub fn get_workspace_path(&self) -> Result<PathBuf, BackendError> {
         log::debug!("Obtain workspace file path");
         let workspace_path = Self::_workspace_path(self.get_project_path());
-        match fs::File::create_new(&workspace_path) {
-            Ok(_) => {
-                fs::write(
-                    &workspace_path,
-                    serde_json::to_string_pretty(&serde_json::json!({}))?,
-                )?;
-                Ok(workspace_path)
-            }
-            Err(e) if e.kind() == ErrorKind::AlreadyExists && workspace_path.is_file() => {
-                Ok(workspace_path)
-            }
-            Err(e) => Err(BackendError::IoError(e)),
-        }
+        if !workspace_path.is_file() {
+            fs::write(
+                &workspace_path,
+                serde_json::to_string_pretty(&serde_json::json!({}))?,
+            )?;
+        };
+        Ok(workspace_path)
     }
 
     /// Open a project directory and check whether it is valid.
@@ -421,7 +411,9 @@ mod tests {
         let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
 
         let tmp_dir = test_frame_path.with_added_extension(TMP_EXT);
-        let tmp_file = test_frame_path.join(frame_format!(1)).with_added_extension(TMP_EXT);
+        let tmp_file = test_frame_path
+            .join(frame_format!(1))
+            .with_added_extension(TMP_EXT);
 
         fs::create_dir_all(test_frame_path).unwrap();
         fs::create_dir_all(&tmp_dir).unwrap();
