@@ -63,7 +63,7 @@ impl Frame {
         }
     }
 
-    fn get_index_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
+    pub fn get_index_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
         let index_path = project
             .get_frames_path()?
             .join(&self.frame_file)
