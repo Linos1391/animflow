@@ -33,27 +33,71 @@ const TMP_EXT: &str = "tmp";
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Frame {
+    frame_file: String,
     index: usize, // Frame index (index starts at 1, so 0 is an empty frame)
     x: String,    // For both simple (`0`) and dynamic locating (`{x}-10`)
     y: String,
     customize: Option<Attributes>,
 }
-impl Default for Frame {
-    fn default() -> Self {
-        Self {
-            index: 0,
-            x: "0".to_string(),
-            y: "0".to_string(),
-            customize: None,
+impl Frame {
+    /// Create new frame if the index is valid.
+    pub fn new(project: &Project, frame_file: &str) -> Option<Self> {
+        if let Ok(frames_path) = project.get_frames_path() {
+            let frame_path = frames_path.join(frame_file);
+            fs::create_dir(&frame_path).ok();
+
+            let mut index: usize = 1;
+            while frame_path.join(frame_format!(index)).exists() {
+                index += 1;
+            }
+
+            Some(Self {
+                frame_file: frame_file.to_string(),
+                index: index,
+                x: "0".to_string(),
+                y: "0".to_string(),
+                customize: None,
+            })
+        } else {
+            None
         }
     }
-}
-impl Frame {
-    pub fn new(index: usize) -> Self {
-        Self {
-            index: index,
-            ..Default::default()
+
+    fn get_index_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
+        let index_path = project
+            .get_frames_path()?
+            .join(&self.frame_file)
+            .join(self.index.to_string());
+        if index_path.is_file() {
+            Ok(index_path)
+        } else {
+            Err(BackendError::IoError(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("The frame {} of {} not found", self.index, self.frame_file),
+            )))
         }
+    }
+
+    pub fn swap_frame(project: &Project, a: &mut Self, b: &mut Self) -> Result<(), BackendError> {
+        let file_a = a.get_index_path(project)?;
+        let file_b = b.get_index_path(project)?;
+
+        // Create a temporary path in the same directory so rename stays on the same filesystem
+        let tmp_file = file_a.with_extension(TMP_EXT);
+
+        fs::rename(&file_a, &tmp_file)?;
+        if let Err(e) = fs::rename(&file_b, &file_a) {
+            // Attempt to rollback if the second rename fails
+            fs::rename(&tmp_file, &file_a).ok();
+            return Err(BackendError::from(e));
+        }
+        fs::rename(&tmp_file, &file_b)?;
+
+        let temp_index = a.index;
+        a.index = b.index;
+        b.index = temp_index;
+
+        Ok(())
     }
 
     pub fn get_frame_path(&self, project: &Project) -> Option<PathBuf> {
@@ -260,7 +304,6 @@ pub fn get_projects<R: Runtime>(
             }
         }
     }
-    
 
     Ok(projects)
 }
@@ -278,7 +321,7 @@ pub fn get_valid_project<R: Runtime>(
         if let Some((real_name, index)) = valid_project.rsplit_once("_") {
             if let Ok(index) = index.parse::<u32>() {
                 valid_project = format!("{}_{}", real_name, index + 1);
-                continue
+                continue;
             }
         }
         // Final fallback point: have never been made `_index`
@@ -302,21 +345,26 @@ pub async fn create_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
 ) -> Result<(), BackendError> {
-    *app.state::<GlobalState>().project.lock().unwrap() = Some(Project::create(&app, project_name)?);
+    *app.state::<GlobalState>().project.lock().unwrap() =
+        Some(Project::create(&app, project_name)?);
     Ok(())
 }
 
 #[tauri::command]
-pub async fn close_project<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<(), BackendError> {
+pub async fn close_project<R: Runtime>(app: AppHandle<R>) -> Result<(), BackendError> {
     log::debug!("Start: Close project");
-    let project = app.state::<GlobalState>().project.lock().unwrap().take().ok_or_else(|| {
-        BackendError::IoError(io::Error::new(
-            io::ErrorKind::NotFound,
-            "Cannot find project",
-        ))
-    })?;
+    let project = app
+        .state::<GlobalState>()
+        .project
+        .lock()
+        .unwrap()
+        .take()
+        .ok_or_else(|| {
+            BackendError::IoError(io::Error::new(
+                io::ErrorKind::NotFound,
+                "Cannot find project",
+            ))
+        })?;
 
     log::debug!("Finish: Close project");
     if let Some(project_name) = project.project_path.file_name() {
@@ -330,7 +378,8 @@ pub async fn close_project<R: Runtime>(
 #[tauri::command]
 pub async fn rename_project<R: Runtime>(
     app: AppHandle<R>,
-    project_name: &str, dest_name: &str
+    project_name: &str,
+    dest_name: &str,
 ) -> Result<(), BackendError> {
     log::debug!("Start: Rename project {}", project_name);
     let app_path = &Project::_app_path(&app)?;
@@ -358,7 +407,7 @@ fn _copy_dir(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> io::Result<()> {
 #[tauri::command]
 pub async fn duplicate_project<R: Runtime>(
     app: AppHandle<R>,
-    project_name: &str
+    project_name: &str,
 ) -> Result<(), BackendError> {
     log::debug!("Start: Duplicate project {}", project_name);
     let app_path = &Project::_app_path(&app)?;
@@ -372,7 +421,7 @@ pub async fn duplicate_project<R: Runtime>(
 #[tauri::command]
 pub async fn remove_project<R: Runtime>(
     app: AppHandle<R>,
-    project_name: &str
+    project_name: &str,
 ) -> Result<(), BackendError> {
     log::debug!("Start: Remove project {}", project_name);
     fs::remove_dir_all(&Project::_app_path(&app)?.join(project_name))?;
