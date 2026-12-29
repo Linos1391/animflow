@@ -41,19 +41,22 @@ pub struct Frame {
 }
 impl Frame {
     /// Create new frame if the index is valid.
-    pub fn new(project: &Project, frame_file: &str) -> Option<Self> {
+    pub fn new(project: &Project, frame_file: &str, index: Option<usize>) -> Option<Self> {
         if let Ok(frames_path) = project.get_frames_path() {
             let frame_path = frames_path.join(frame_file);
             fs::create_dir(&frame_path).ok();
 
-            let mut index: usize = 1;
-            while frame_path.join(frame_format!(index)).exists() {
-                index += 1;
-            }
+            let chosen_index = match index {
+                Some(index) => index,
+                None => match Self::get_valid_index(project, frame_file, None) {
+                    Ok(index) => index,
+                    Err(_) => return None,
+                },
+            };
 
             Some(Self {
                 frame_file: frame_file.to_string(),
-                index: index,
+                index: chosen_index,
                 x: "0".to_string(),
                 y: "0".to_string(),
                 customize: None,
@@ -61,6 +64,23 @@ impl Frame {
         } else {
             None
         }
+    }
+
+    pub fn get_valid_index(
+        project: &Project,
+        frame_file: &str,
+        index: Option<usize>,
+    ) -> Result<usize, BackendError> {
+        let mut valid_index: usize = match index {
+            Some(index) => index,
+            None => 1,
+        };
+
+        let frame_path = project.get_frames_path()?.join(frame_file);
+        while frame_path.join(frame_format!(valid_index)).exists() {
+            valid_index += 1;
+        }
+        Ok(valid_index)
     }
 
     pub fn get_index_path(&self, project: &Project) -> Result<PathBuf, BackendError> {
