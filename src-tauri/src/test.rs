@@ -19,6 +19,7 @@ impl TestContext {
 
         let test_app = Self {
             app: mock_builder()
+                .plugin(tauri_plugin_log::Builder::new().skip_logger().build())
                 .manage(GlobalState::default())
                 .build(context)?,
         };
