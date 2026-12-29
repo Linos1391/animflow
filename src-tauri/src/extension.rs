@@ -1,5 +1,4 @@
 use image::ImageFormat;
-
 use tauri_plugin_log::log;
 
 use crate::error::BackendError;

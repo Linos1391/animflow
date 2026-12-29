@@ -1,5 +1,4 @@
 use std::{fs, io};
-
 use tauri::{AppHandle, Manager, Runtime};
 
 use crate::{error::BackendError, model::Project, GlobalState};
