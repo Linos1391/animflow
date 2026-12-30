@@ -9,16 +9,10 @@ use crate::error::BackendError;
 
 // __CONSTANT_FIELDS__
 
+#[macro_export]
 macro_rules! frame_format {
     ($index:expr) => {
         format!("{:06}.webp", $index)
-    };
-}
-pub(crate) use frame_format;
-
-macro_rules! project_error_format {
-    ($project_path:expr) => {
-        format!("Project is invalid: {}", $project_path.display())
     };
 }
 
@@ -241,7 +235,7 @@ impl Project {
         } else {
             Err(BackendError::IoError(io::Error::new(
                 io::ErrorKind::NotADirectory,
-                project_error_format!(project_path),
+                "Project is invalid",
             )))
         }
     }
@@ -270,7 +264,7 @@ impl Project {
         } else {
             Err(BackendError::IoError(io::Error::new(
                 io::ErrorKind::AlreadyExists,
-                project_error_format!(project_path),
+                "Project is invalid",
             )))
         }
     }
@@ -285,9 +279,7 @@ mod tests {
     };
 
     use super::{Frame, Project};
-    use crate::{error::BackendError, model::TMP_EXT, test::TestContext};
-
-    const TEST_FRAME_FILE: &str = "__test_frame_file";
+    use crate::{error::BackendError, model::TMP_EXT, test::{TEST_FRAME_FILE, TestContext}};
 
     #[test]
     fn test_frame_new() {

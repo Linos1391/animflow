@@ -1,5 +1,3 @@
-use std::assert_matches;
-
 use animflow_lib::{extension, test::TestContext};
 
 const IMAGE_EXT: &[&str] = &[

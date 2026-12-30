@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, ffi::OsString, fs, io, path::Path};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{error::BackendError, model, GlobalState};
+use crate::{GlobalState, error::BackendError, frame_format, model};
 
 #[tauri::command]
 pub fn get_projects<R: Runtime>(
@@ -18,7 +18,7 @@ pub fn get_projects<R: Runtime>(
                 let mut thumbnail_path: Option<OsString> = None;
                 for child_entry in model::Project::_frames_path(&entry.path()).read_dir()? {
                     let child_entry = child_entry?;
-                    let thumbnail = child_entry.path().join(model::frame_format!(1));
+                    let thumbnail = child_entry.path().join(frame_format!(1));
                     if child_entry.file_type()?.is_dir() && thumbnail.is_file() {
                         thumbnail_path = Some(thumbnail.into_os_string());
                         break;

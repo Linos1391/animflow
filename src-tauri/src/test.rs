@@ -8,8 +8,9 @@ use tauri::{
 
 use crate::{get_invoke_handler, model, project, GlobalState};
 
-const TEST_IDENTIFIER: &str = "com.linos1391.test_animflow";
-const TEST_PROJECT: &str = "__test_project";
+pub const TEST_IDENTIFIER: &str = "com.linos1391.test_animflow";
+pub const TEST_PROJECT: &str = "__test_project";
+pub const TEST_FRAME_FILE: &str = "__test_frame_file";
 
 pub struct TestContext {
     app: App<MockRuntime>,
