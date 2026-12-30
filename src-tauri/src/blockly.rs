@@ -4,7 +4,7 @@ use tauri::{AppHandle, Manager, Runtime};
 use crate::{error::BackendError, model::Project, GlobalState};
 
 #[tauri::command]
-pub async fn update_workspace_json<R: Runtime>(
+pub fn update_workspace_json<R: Runtime>(
     app: AppHandle<R>,
     json_data: serde_json::Value,
 ) -> Result<(), BackendError> {
@@ -24,7 +24,7 @@ pub async fn update_workspace_json<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn load_workspace_json<R: Runtime>(
+pub fn load_workspace_json<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<serde_json::Value, BackendError> {
     // `write_with_tmp` had log, no need to implement here

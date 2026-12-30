@@ -56,7 +56,7 @@ pub fn get_valid_project<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn open_project<R: Runtime>(
+pub fn open_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
 ) -> Result<(), BackendError> {
@@ -66,7 +66,7 @@ pub async fn open_project<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn create_project<R: Runtime>(
+pub fn create_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
 ) -> Result<(), BackendError> {
@@ -76,7 +76,7 @@ pub async fn create_project<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn close_project<R: Runtime>(app: AppHandle<R>) -> Result<(), BackendError> {
+pub fn close_project<R: Runtime>(app: AppHandle<R>) -> Result<(), BackendError> {
     log::debug!("Start: Close project");
     let project = app
         .state::<GlobalState>()
@@ -101,7 +101,7 @@ pub async fn close_project<R: Runtime>(app: AppHandle<R>) -> Result<(), BackendE
 }
 
 #[tauri::command]
-pub async fn rename_project<R: Runtime>(
+pub fn rename_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
     dest_name: &str,
@@ -130,7 +130,7 @@ fn _copy_dir(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> io::Result<()> {
 }
 
 #[tauri::command]
-pub async fn duplicate_project<R: Runtime>(
+pub fn duplicate_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
 ) -> Result<(), BackendError> {
@@ -144,7 +144,7 @@ pub async fn duplicate_project<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn remove_project<R: Runtime>(
+pub fn remove_project<R: Runtime>(
     app: AppHandle<R>,
     project_name: &str,
 ) -> Result<(), BackendError> {
