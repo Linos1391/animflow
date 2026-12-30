@@ -18,6 +18,7 @@ macro_rules! frame_format {
         format!("{:06}.webp", $index)
     };
 }
+pub const TMP_EXT: &str = "tmp";
 
 #[derive(Debug, Default)]
 pub struct GlobalState {

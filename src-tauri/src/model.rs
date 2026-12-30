@@ -6,15 +6,7 @@ use std::{
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{error::BackendError, frame_format, project::Project};
-
-// __CONSTANT_FIELDS__
-
-const APP_DIR: &str = "animflow";
-const FRAMES_DIR: &str = "frames";
-const WORKSPACE_FILE: &str = "workspace.json";
-const TMP_EXT: &str = "tmp";
-
+use crate::{TMP_EXT, error::BackendError, frame_format, project::Project};
 // __MAIN_PROJECT_MODEL__
 
 #[derive(Debug, PartialEq, Eq)]

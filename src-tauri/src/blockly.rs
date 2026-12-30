@@ -1,7 +1,7 @@
 use std::{fs, io};
 use tauri::{AppHandle, Manager, Runtime};
 
-use crate::{error::BackendError, model::Project, GlobalState};
+use crate::{error::BackendError, project::Project, GlobalState};
 
 #[tauri::command]
 pub fn update_workspace_json<R: Runtime>(

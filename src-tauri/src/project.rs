@@ -6,12 +6,11 @@ use std::{
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{error::BackendError, frame_format, GlobalState};
+use crate::{error::BackendError, frame_format, GlobalState, TMP_EXT};
 
 const APP_DIR: &str = "animflow";
 const FRAMES_DIR: &str = "frames";
 const WORKSPACE_FILE: &str = "workspace.json";
-const TMP_EXT: &str = "tmp";
 
 #[derive(Debug)]
 pub struct Project {
@@ -301,6 +300,15 @@ pub fn remove_project<R: Runtime>(
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
+    use super::Project;
+    use crate::{
+        frame_format,
+        test::{TestContext, TEST_FRAME_FILE},
+        TMP_EXT,
+    };
+
     #[test]
     fn test_project_remove_tmp() {
         let test_context = TestContext::new().unwrap();
