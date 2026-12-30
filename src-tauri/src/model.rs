@@ -288,7 +288,7 @@ mod tests {
     #[test]
     fn test_frame_new() {
         let test_context = TestContext::new().unwrap();
-        let project = test_context.create_separate_project().unwrap();
+        let project = test_context.create_separate_project(None).unwrap();
 
         // make frame with auto-select
         assert_matches!(
@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn test_frame_get_valid_index() {
         let test_context = TestContext::new().unwrap();
-        let project = test_context.create_separate_project().unwrap();
+        let project = test_context.create_separate_project(None).unwrap();
 
         // start from default (which is 1)
         assert_eq!(
@@ -344,7 +344,7 @@ mod tests {
     #[test]
     fn test_frame_getter() {
         let test_context = TestContext::new().unwrap();
-        let project = test_context.create_separate_project().unwrap();
+        let project = test_context.create_separate_project(None).unwrap();
 
         const TEST_INDEX: usize = 1;
         // get when frame not existed. Should throw error
@@ -369,7 +369,7 @@ mod tests {
     #[test]
     fn test_frame_swap() {
         let test_context = TestContext::new().unwrap();
-        let project = test_context.create_separate_project().unwrap();
+        let project = test_context.create_separate_project(None).unwrap();
 
         const TEST_INDEX: &[usize] = &[1, 2];
 
@@ -402,7 +402,7 @@ mod tests {
     #[test]
     fn test_project_remove_tmp() {
         let test_context = TestContext::new().unwrap();
-        let project = test_context.create_separate_project().unwrap();
+        let project = test_context.create_separate_project(None).unwrap();
         let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
 
         let tmp_dir = test_frame_path.with_added_extension(TMP_EXT);

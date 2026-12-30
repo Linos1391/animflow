@@ -43,10 +43,11 @@ async fn test_update_workspace() {
                 "jsonData": json_data.clone()
             }),
         )
-        .err();
+        .err()
+        .unwrap();
     assert_matches!(
         no_directory_error,
-        Some(serde_json::Value::Object(error))
+        serde_json::Value::Object(error)
             if error["kind"] == "I/O Error",
     );
 
@@ -64,10 +65,11 @@ async fn test_update_workspace() {
                 "jsonData": json_data.clone()
             }),
         )
-        .err();
+        .err()
+        .unwrap();
     assert_matches!(
         no_state_error,
-        Some(serde_json::Value::Object(error))
+        serde_json::Value::Object(error)
             if error["kind"] == "I/O Error" && error["message"] == "Cannot find project",
     );
 }
@@ -109,10 +111,7 @@ async fn test_load_workspace() {
         .unwrap()
         .deserialize()
         .unwrap();
-    assert_eq!(
-        not_json_data,
-        serde_json::Value::Null,
-    );
+    assert_eq!(not_json_data, serde_json::Value::Null,);
 
     // when there is nothing in the file: `{}`.
     let file_json_data: serde_json::Value = test_context
@@ -120,19 +119,17 @@ async fn test_load_workspace() {
         .unwrap()
         .deserialize()
         .unwrap();
-    assert_eq!(
-        file_json_data,
-        serde_json::Value::Null,
-    );
+    assert_eq!(file_json_data, serde_json::Value::Null,);
 
     // when it doesn't on real path.
     test_context.clean_up().unwrap();
     let no_directory_error = test_context
         .get_ipc_response("load_workspace_json", serde_json::json!({}))
-        .err();
+        .err()
+        .unwrap();
     assert_matches!(
         no_directory_error,
-        Some(serde_json::Value::Object(error))
+        serde_json::Value::Object(error)
             if error["kind"] == "I/O Error",
     );
 
@@ -145,10 +142,11 @@ async fn test_load_workspace() {
         .unwrap() = None;
     let no_state_error = test_context
         .get_ipc_response("load_workspace_json", serde_json::json!({}))
-        .err();
+        .err()
+        .unwrap();
     assert_matches!(
         no_state_error,
-        Some(serde_json::Value::Object(error))
+        serde_json::Value::Object(error)
             if error["kind"] == "I/O Error" && error["message"] == "Cannot find project",
     );
 }

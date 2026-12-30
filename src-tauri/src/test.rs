@@ -41,13 +41,16 @@ impl TestContext {
     pub fn get_app_path(&self) -> tauri::Result<PathBuf> {
         self.app.path().app_local_data_dir()
     }
-    pub fn create_separate_project(&self) -> Option<model::Project> {
-        let valid_project = project::get_valid_project(self.app.handle().to_owned(), TEST_PROJECT)
-            .expect("Unable to get valid project name");
+    pub fn create_separate_project(&self, custom_name: Option<&str>) -> Option<model::Project> {
+        let valid_project = project::get_valid_project(
+            self.app.handle().to_owned(),
+            custom_name.unwrap_or(TEST_PROJECT),
+        )
+        .expect("Unable to get valid project name");
         model::Project::create(self.app.handle(), &valid_project).ok()
     }
     pub fn create_project(&self) {
-        *self.app.state::<GlobalState>().project.lock().unwrap() = self.create_separate_project();
+        *self.app.state::<GlobalState>().project.lock().unwrap() = self.create_separate_project(None);
     }
     pub fn clean_up(&self) -> Result<(), tauri::Error> {
         fs::remove_dir_all(self.get_app_path()?)?;
