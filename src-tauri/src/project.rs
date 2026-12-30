@@ -14,19 +14,19 @@ pub fn get_projects<R: Runtime>(
     for entry in app_path.read_dir()? {
         let entry = entry?;
         if entry.file_type()?.is_dir() {
-            if let Some(project) = entry.file_name().to_str() {
-                let mut thumbnail_path: Option<String> = None;
-                for child_entry in model::Project::_frames_path(&entry.path()).read_dir()? {
-                    let child_entry = child_entry?;
-                    let thumbnail = child_entry.path().join(frame_format!(1));
-                    if child_entry.file_type()?.is_dir() && thumbnail.is_file() {
-                        thumbnail_path =
-                            Some(thumbnail.into_os_string().to_string_lossy().to_string());
-                        break;
-                    }
+            let mut thumbnail_path: Option<String> = None;
+            for child_entry in model::Project::_frames_path(&entry.path()).read_dir()? {
+                let child_entry = child_entry?;
+                let thumbnail = child_entry.path().join(frame_format!(1));
+                if child_entry.file_type()?.is_dir() && thumbnail.is_file() {
+                    thumbnail_path = Some(thumbnail.into_os_string().to_string_lossy().to_string());
+                    break;
                 }
-                projects.insert(project.to_string(), thumbnail_path);
             }
+            projects.insert(
+                entry.file_name().to_string_lossy().to_string(),
+                thumbnail_path,
+            );
         }
     }
 
