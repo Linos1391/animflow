@@ -1,5 +1,9 @@
+import { cn } from "cn";
+import { ChevronsLeft, Moon, Sun, SunMoon, Settings } from "lucide-react";
+
 import { Theme, useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import {
 	Sidebar,
 	SidebarContent,
@@ -8,8 +12,10 @@ import {
 	SidebarMenuButton,
 	useSidebar,
 } from "@/components/ui/sidebar";
-import { cn } from "cn";
-import { ChevronsLeft, Moon, Sun, SunMoon, Upload } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import UploadSidebar from "@/app-gui/upload-sidebar";
+import SettingSidebar from "@/app-gui/setting-sidebar";
 
 export function LeftSidebarTrigger({
 	className,
@@ -31,7 +37,7 @@ export function LeftSidebarTrigger({
 			}}
 			{...props}
 		>
-			{state == "expanded" ? <ChevronsLeft /> : <Upload />}
+			{state == "expanded" ? <ChevronsLeft /> : <Settings />}
 			<span className="sr-only">Toggle Upload Sidebar</span>
 		</Button>
 	);
@@ -54,7 +60,24 @@ function LeftSidebar({ onCloseProject }: LeftSidebarProps) {
 
 	return (
 		<Sidebar side="left" className="flex">
-			<SidebarContent></SidebarContent>
+			<SidebarContent>
+				<Tabs defaultValue="upload" className="w-full h-full p-2">
+					<TabsContent value="upload">
+						<UploadSidebar />
+					</TabsContent>
+					<TabsContent value="setting">
+						<SettingSidebar />
+					</TabsContent>
+
+					<TabsList className="w-full">
+						<TabsTrigger value="upload">Upload</TabsTrigger>
+						<TabsTrigger value="setting">Setting</TabsTrigger>
+					</TabsList>
+				</Tabs>
+			</SidebarContent>
+
+			<Separator />
+
 			<SidebarFooter>
 				<SidebarMenu className="flex flex-row gap-2">
 					<SidebarMenuButton
@@ -67,8 +90,7 @@ function LeftSidebar({ onCloseProject }: LeftSidebarProps) {
 					<SidebarMenuButton
 						className="w-fit"
 						onClick={() => {
-							setTheme(future_theme()
-							);
+							setTheme(future_theme());
 						}}
 						aria-label={`Change theme to `}
 						render={<Button />}
