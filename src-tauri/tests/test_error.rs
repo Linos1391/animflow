@@ -8,7 +8,6 @@ fn test_io_error() {
     assert_matches!(
         backend_error,
         BackendError::IoError(_),
-        "I/O error isn't safely converted"
     );
 }
 
@@ -21,7 +20,6 @@ fn test_image_error() {
     assert_matches!(
         backend_error,
         BackendError::ImageError(_),
-        "Image error isn't safely converted"
     );
 }
 
@@ -32,7 +30,6 @@ fn test_ffmpeg_error() {
     assert_matches!(
         backend_error,
         BackendError::FfmpegError(_),
-        "Ffmpeg error isn't safely converted"
     );
 }
 
@@ -44,7 +41,6 @@ fn test_json_error() {
     assert_matches!(
         backend_error,
         BackendError::JsonError(_),
-        "Json error isn't safely converted"
     );
 }
 
@@ -55,7 +51,6 @@ fn test_tauri_error() {
     assert_matches!(
         backend_error,
         BackendError::TauriError(_),
-        "Tauri error isn't safely converted"
     );
 }
 

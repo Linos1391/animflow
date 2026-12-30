@@ -48,7 +48,6 @@ async fn test_update_workspace() {
         no_directory_error,
         Some(serde_json::Value::Object(error))
             if error["kind"] == "I/O Error",
-        "App neglects when project directory is wiped out"
     );
 
     // when it doesn't in global state
@@ -70,7 +69,6 @@ async fn test_update_workspace() {
         no_state_error,
         Some(serde_json::Value::Object(error))
             if error["kind"] == "I/O Error" && error["message"] == "Cannot find project",
-        "App neglects unset project state"
     );
 }
 
@@ -114,9 +112,9 @@ async fn test_load_workspace() {
     assert_eq!(
         not_json_data,
         serde_json::Value::Null,
-        "App neglects when json file is not in json"
     );
 
+    // when there is nothing in the file: `{}`.
     let file_json_data: serde_json::Value = test_context
         .get_ipc_response("load_workspace_json", serde_json::json!({}))
         .unwrap()
@@ -125,7 +123,6 @@ async fn test_load_workspace() {
     assert_eq!(
         file_json_data,
         serde_json::Value::Null,
-        "App neglects when json doesn't exist"
     );
 
     // when it doesn't on real path.
@@ -137,7 +134,6 @@ async fn test_load_workspace() {
         no_directory_error,
         Some(serde_json::Value::Object(error))
             if error["kind"] == "I/O Error",
-        "App neglects when project directory is wiped out"
     );
 
     // when it doesn't in global state
@@ -154,6 +150,5 @@ async fn test_load_workspace() {
         no_state_error,
         Some(serde_json::Value::Object(error))
             if error["kind"] == "I/O Error" && error["message"] == "Cannot find project",
-        "App neglects unset project state"
     );
 }

@@ -300,7 +300,6 @@ mod tests {
                 ref y,
                 customize: None,
             } if frame_file == TEST_FRAME_FILE && x == "0" && y == "0",
-            "Failed to make frame with auto-select"
         );
         // make frame with a chosen index
         assert_matches!(Frame::new(&project, TEST_FRAME_FILE, Some(10)).unwrap(),
@@ -311,21 +310,12 @@ mod tests {
                 ref y,
                 customize: None,
             } if frame_file == TEST_FRAME_FILE && x == "0" && y == "0",
-            "Failed to make frame with a provided index"
         );
         // make frame with a chosen invalid index
-        assert_eq!(
-            Frame::new(&project, TEST_FRAME_FILE, Some(0)),
-            None,
-            "App neglects when making frame with an invalid provided index"
-        );
+        assert_eq!(Frame::new(&project, TEST_FRAME_FILE, Some(0)), None,);
         // make frame while there is no frames path existed.
         test_context.clean_up().unwrap();
-        assert_eq!(
-            Frame::new(&project, TEST_FRAME_FILE, None),
-            None,
-            "App neglects when making frame with no frames path exists"
-        );
+        assert_eq!(Frame::new(&project, TEST_FRAME_FILE, None), None,);
     }
 
     #[test]
@@ -337,7 +327,6 @@ mod tests {
         assert_eq!(
             Frame::get_valid_index(&project, TEST_FRAME_FILE, None).unwrap(),
             1,
-            "Failed to get valid index with no starting index provided"
         );
         // start from 1, skip through 1->4 and we got 5.
         let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
@@ -348,7 +337,6 @@ mod tests {
         assert_eq!(
             Frame::get_valid_index(&project, TEST_FRAME_FILE, Some(1)).unwrap(),
             5,
-            "Failed to get valid index with an index provided"
         );
         test_context.clean_up().unwrap();
     }
@@ -366,7 +354,6 @@ mod tests {
             Err(BackendError::IoError(error))
             if error.kind() == io::ErrorKind::NotFound
                 && error.to_string() == format!("The frame {} of {} not found", TEST_INDEX, TEST_FRAME_FILE),
-            "App neglects when frame doesn't exist"
         );
         // get when frame is exist. Should provide all items.
         let test_frame_path = project.get_frames_path().unwrap().join(TEST_FRAME_FILE);
@@ -375,7 +362,6 @@ mod tests {
         assert_matches!(
             frame.get_frame(&project).unwrap(),
             (&TEST_INDEX, "0", "0", None),
-            "Failed to get frame's items"
         );
         test_context.clean_up().unwrap();
     }
@@ -400,23 +386,15 @@ mod tests {
         let mut frame_b = Frame::new(&project, TEST_FRAME_FILE, Some(TEST_INDEX[1])).unwrap();
         Frame::swap_frame(&project, &mut frame_a, &mut frame_b).unwrap();
 
-        assert_eq!(
-            frame_a.index, TEST_INDEX[1],
-            "frame A index in memory is wrong"
-        );
-        assert_eq!(
-            frame_b.index, TEST_INDEX[0],
-            "frame B index in memory is wrong"
-        );
+        assert_eq!(frame_a.index, TEST_INDEX[1],);
+        assert_eq!(frame_b.index, TEST_INDEX[0],);
         assert_eq!(
             fs::read(test_frame_path.join(frame_format!(TEST_INDEX[0]))).unwrap(),
             TEST_INDEX[1].to_le_bytes().to_vec(),
-            "frame A index in folder is wrong"
         );
         assert_eq!(
             fs::read(test_frame_path.join(frame_format!(TEST_INDEX[1]))).unwrap(),
             TEST_INDEX[0].to_le_bytes().to_vec(),
-            "frame B index in folder is wrong"
         );
         test_context.clean_up().unwrap();
     }
@@ -437,8 +415,8 @@ mod tests {
         fs::File::create_new(&tmp_file).unwrap();
 
         Project::_remove_tmp(project.get_project_path()).unwrap();
-        assert_eq!(tmp_dir.exists(), false, "Failed to remove tmp directory");
-        assert_eq!(tmp_file.exists(), false, "Failed to remove tmp file");
+        assert_eq!(tmp_dir.exists(), false);
+        assert_eq!(tmp_file.exists(), false);
         test_context.clean_up().unwrap();
     }
 }

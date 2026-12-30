@@ -11,12 +11,10 @@ fn test_individual_extension() {
     assert_eq!(
         extension::supported_image_extensions(),
         IMAGE_EXT.to_vec(),
-        "Retrieve inaccurate image extensions"
     );
     assert_eq!(
         extension::supported_video_extensions(),
         VIDEO_EXT.to_vec(),
-        "Retrieve inaccurate video extensions"
     )
 }
 
@@ -39,6 +37,5 @@ fn test_all_extension() {
             .map(|value| value.as_str().unwrap())
             .collect::<Vec<&str>>(),
         correct_extensions,
-        "Retrieve inaccurate extensions"
     )
 }
