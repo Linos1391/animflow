@@ -1,26 +1,27 @@
-use std::{collections::BTreeMap, ffi::OsString, fs, io, path::Path};
+use std::{collections::BTreeMap, fs, io, path::Path};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{GlobalState, error::BackendError, frame_format, model};
+use crate::{error::BackendError, frame_format, model, GlobalState};
 
 #[tauri::command]
 pub fn get_projects<R: Runtime>(
     app: AppHandle<R>,
-) -> Result<BTreeMap<String, Option<OsString>>, BackendError> {
+) -> Result<BTreeMap<String, Option<String>>, BackendError> {
     let app_path = &model::Project::get_app_path(&app)?;
 
-    let mut projects: BTreeMap<String, Option<OsString>> = BTreeMap::new();
+    let mut projects: BTreeMap<String, Option<String>> = BTreeMap::new();
     for entry in app_path.read_dir()? {
         let entry = entry?;
         if entry.file_type()?.is_dir() {
             if let Some(project) = entry.file_name().to_str() {
-                let mut thumbnail_path: Option<OsString> = None;
+                let mut thumbnail_path: Option<String> = None;
                 for child_entry in model::Project::_frames_path(&entry.path()).read_dir()? {
                     let child_entry = child_entry?;
                     let thumbnail = child_entry.path().join(frame_format!(1));
                     if child_entry.file_type()?.is_dir() && thumbnail.is_file() {
-                        thumbnail_path = Some(thumbnail.into_os_string());
+                        thumbnail_path =
+                            Some(thumbnail.into_os_string().to_string_lossy().to_string());
                         break;
                     }
                 }
@@ -56,10 +57,7 @@ pub fn get_valid_project<R: Runtime>(
 }
 
 #[tauri::command]
-pub fn open_project<R: Runtime>(
-    app: AppHandle<R>,
-    project_name: &str,
-) -> Result<(), BackendError> {
+pub fn open_project<R: Runtime>(app: AppHandle<R>, project_name: &str) -> Result<(), BackendError> {
     *app.state::<GlobalState>().project.lock().unwrap() =
         Some(model::Project::open(&app, project_name)?);
     Ok(())
