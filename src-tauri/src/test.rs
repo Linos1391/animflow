@@ -6,7 +6,7 @@ use tauri::{
     App, Manager, WebviewWindow,
 };
 
-use crate::{get_invoke_handler, model, project, GlobalState};
+use crate::{get_invoke_handler, project, GlobalState};
 
 pub const TEST_IDENTIFIER: &str = "com.linos1391.test_animflow";
 pub const TEST_PROJECT: &str = "__test_project";
@@ -41,13 +41,13 @@ impl TestContext {
     pub fn get_app_path(&self) -> tauri::Result<PathBuf> {
         self.app.path().app_local_data_dir()
     }
-    pub fn create_separate_project(&self, custom_name: Option<&str>) -> Option<model::Project> {
+    pub fn create_separate_project(&self, custom_name: Option<&str>) -> Option<project::Project> {
         let valid_project = project::get_valid_project(
             self.app.handle().to_owned(),
             custom_name.unwrap_or(TEST_PROJECT),
         )
         .expect("Unable to get valid project name");
-        model::Project::create(self.app.handle(), &valid_project).ok()
+        project::Project::create(self.app.handle(), &valid_project).ok()
     }
     pub fn create_project(&self) {
         *self.app.state::<GlobalState>().project.lock().unwrap() = self.create_separate_project(None);

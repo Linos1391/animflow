@@ -12,9 +12,16 @@ use std::sync::Mutex;
 
 use tauri::Runtime;
 
+#[macro_export]
+macro_rules! frame_format {
+    ($index:expr) => {
+        format!("{:06}.webp", $index)
+    };
+}
+
 #[derive(Debug, Default)]
 pub struct GlobalState {
-    pub project: Mutex<Option<model::Project>>,
+    pub project: Mutex<Option<project::Project>>,
     pub frames: Mutex<Vec<model::Frame>>,
     pub attributes: Mutex<model::Attributes>,
 }
