@@ -6,15 +6,17 @@ use std::{
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{error::BackendError, frame_format, GlobalState, TMP_EXT};
+use crate::{asset_tree::AssetTree, error::BackendError, frame_format, GlobalState, TMP_EXT};
 
 const APP_DIR: &str = "animflow";
 const FRAMES_DIR: &str = "frames";
+const SETTING_FILE: &str = "setting.json";
 const WORKSPACE_FILE: &str = "workspace.json";
 
 #[derive(Debug)]
 pub struct Project {
     path: PathBuf,
+    asset_tree: AssetTree,
 }
 impl Project {
     pub fn get_app_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, BackendError> {
@@ -66,7 +68,7 @@ impl Project {
         &self.path
     }
 
-    pub fn _frames_path(parent_path: &Path) -> PathBuf {
+    fn _frames_path(parent_path: &Path) -> PathBuf {
         parent_path.join(FRAMES_DIR)
     }
     /// Return a valid frames path.
@@ -95,6 +97,22 @@ impl Project {
         Ok(workspace_path)
     }
 
+    fn _setting_path(parent_path: &Path) -> PathBuf {
+        parent_path.join(SETTING_FILE)
+    }
+    /// Return a valid workspace path.
+    pub fn get_setting_path(&self) -> Result<PathBuf, BackendError> {
+        log::debug!("Obtain workspace file path");
+        let setting_path = Self::_setting_path(self.get_project_path());
+        if !setting_path.is_file() {
+            fs::write(
+                &setting_path,
+                serde_json::to_string_pretty(&serde_json::json!({}))?,
+            )?;
+        };
+        Ok(setting_path)
+    }
+
     /// Open a project directory and check whether it is valid.
     pub fn open<R: Runtime>(app: &AppHandle<R>, project_name: &str) -> Result<Self, BackendError> {
         log::debug!("Start: Open existed project {}", project_name);
@@ -103,6 +121,10 @@ impl Project {
         if project_path.is_dir() {
             let project = Self {
                 path: project_path.to_path_buf(),
+                asset_tree: AssetTree::new(
+                    &project_path.join(FRAMES_DIR),
+                    &project_path.join(SETTING_FILE),
+                )?,
             };
             Self::_remove_tmp(project_path)?;
 
@@ -131,12 +153,17 @@ impl Project {
         if !project_path.exists() {
             let project = Self {
                 path: project_path.to_path_buf(),
+                asset_tree: AssetTree::new(
+                    &project_path.join(FRAMES_DIR),
+                    &project_path.join(SETTING_FILE),
+                )?,
             };
 
             fs::create_dir(project_path)?;
 
             project.get_frames_path()?;
             project.get_workspace_path()?;
+            project.get_setting_path()?;
 
             log::debug!("Finish: Create new project {}", project_name);
             log::info!("Created project {}", project_name);

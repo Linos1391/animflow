@@ -1,3 +1,4 @@
+pub mod asset_tree;
 pub mod blockly;
 // pub mod converter;
 pub mod error;
@@ -23,8 +24,6 @@ pub const TMP_EXT: &str = "tmp";
 #[derive(Debug, Default)]
 pub struct GlobalState {
     pub project: Mutex<Option<project::Project>>,
-    pub frames: Mutex<Vec<model::Frame>>,
-    pub attributes: Mutex<model::Attributes>,
 }
 
 pub fn get_invoke_handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + 'static {
