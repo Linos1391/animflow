@@ -1,6 +1,6 @@
-use std::{collections::BTreeMap, fs, io, path::{Path, PathBuf}};
+use std::{collections::BTreeMap, fs, io, path::PathBuf};
 
-use crate::{error::BackendError, frame_format, model::Attributes, TMP_EXT};
+use crate::{error::BackendError, frame_format, model::Attributes, project::Project, TMP_EXT};
 
 #[derive(Debug)]
 pub struct AssetTree {
@@ -9,27 +9,33 @@ pub struct AssetTree {
     attributes: Attributes,               // The global attributes
 }
 impl AssetTree {
-    pub fn new(frames_path: &Path, setting_path: &Path) -> Result<Self, BackendError> {
+    pub fn new(project: &Project) -> Result<Self, BackendError> {
+        let frames_folder = project.get_frames_path()?;
         let mut tree: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
-        for entry in frames_path.read_dir()? {
+
+        for entry in frames_folder.read_dir()? {
             let entry = entry?;
             let mut frames: Vec<PathBuf> = Vec::new();
-            for child_entry in entry.path().read_dir()? {
-                let child_entry = child_entry?;
-                let file_path = child_entry.path();
-                if file_path.is_file() && file_path.extension().is_some_and(|ext| ext.eq("webp")) {
-                    frames.push(file_path);
+            if entry.path().is_dir() {
+                for child_entry in entry.path().read_dir()? {
+                    let child_entry = child_entry?;
+                    let file_path = child_entry.path();
+                    if file_path.is_file()
+                        && file_path.extension().is_some_and(|ext| ext.eq("webp"))
+                    {
+                        frames.push(file_path);
+                    }
                 }
             }
             frames.sort();
             tree.insert(entry.file_name().to_string_lossy().to_string(), frames);
         }
-        let attributes = match Attributes::from_file(setting_path) {
+        let attributes = match Attributes::from_file(&project.get_setting_path()?) {
             Ok(attributes) => attributes,
             Err(_) => Attributes::global_default(),
         };
         Ok(Self {
-            frames_folder: frames_path.to_path_buf(),
+            frames_folder,
             tree,
             attributes,
         })

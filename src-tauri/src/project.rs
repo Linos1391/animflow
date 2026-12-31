@@ -16,7 +16,7 @@ const WORKSPACE_FILE: &str = "workspace.json";
 #[derive(Debug)]
 pub struct Project {
     path: PathBuf,
-    asset_tree: AssetTree,
+    asset_tree: Option<AssetTree>,
 }
 impl Project {
     pub fn get_app_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, BackendError> {
@@ -113,23 +113,32 @@ impl Project {
         Ok(setting_path)
     }
 
+    pub fn get_asset_tree(&self) -> Result<&AssetTree, BackendError> {
+        if let Some(asset_tree) = self.asset_tree.as_ref() {
+            Ok(asset_tree)
+        } else {
+            Err(BackendError::IoError(io::Error::new(
+                io::ErrorKind::NotFound,
+                "Cannot find asset tree",
+            )))
+        }
+    }
+
     /// Open a project directory and check whether it is valid.
     pub fn open<R: Runtime>(app: &AppHandle<R>, project_name: &str) -> Result<Self, BackendError> {
         log::debug!("Start: Open existed project {}", project_name);
         let project_path: &Path = &Project::get_app_path(app)?.join(project_name);
 
         if project_path.is_dir() {
-            let project = Self {
+            let mut project = Self {
                 path: project_path.to_path_buf(),
-                asset_tree: AssetTree::new(
-                    &project_path.join(FRAMES_DIR),
-                    &project_path.join(SETTING_FILE),
-                )?,
+                asset_tree: None,
             };
             Self::_remove_tmp(project_path)?;
 
-            project.get_frames_path()?;
+            // create asset tree also create frames fir and setting file.
             project.get_workspace_path()?;
+            project.asset_tree = Some(AssetTree::new(&project)?);
 
             log::debug!("Finish: Open existed project {}", project_name);
             log::info!("Open project {}", project_name);
@@ -151,19 +160,16 @@ impl Project {
         let project_path: &Path = &Project::get_app_path(app)?.join(project_name);
 
         if !project_path.exists() {
-            let project = Self {
+            let mut project = Self {
                 path: project_path.to_path_buf(),
-                asset_tree: AssetTree::new(
-                    &project_path.join(FRAMES_DIR),
-                    &project_path.join(SETTING_FILE),
-                )?,
+                asset_tree: None,
             };
 
             fs::create_dir(project_path)?;
 
-            project.get_frames_path()?;
+            // create asset tree also create frames fir and setting file.
             project.get_workspace_path()?;
-            project.get_setting_path()?;
+            project.asset_tree = Some(AssetTree::new(&project)?);
 
             log::debug!("Finish: Create new project {}", project_name);
             log::info!("Created project {}", project_name);
