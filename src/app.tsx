@@ -8,30 +8,33 @@ import BlocklyEditor from "@/app-gui/blockly-editor";
 import LeftSidebar, { LeftSidebarTrigger } from "@/app-gui/left-sidebar";
 import ProjectDialog from "@/app-gui/project-dialog";
 import { standard_invoke } from "./lib/utils";
+import PopupProvider from "./app-gui/popup-context";
 
 function App() {
 	const [onChooseProject, setOnChooseProject] = useState<boolean>(true);
 
 	return (
 		<ThemeProvider>
-			<Toaster />
-			<SidebarProvider className="h-screen w-screen">
-				<LeftSidebar
-					onCloseProject={async () => {
-						await standard_invoke("close_project");
-						setOnChooseProject(true);
-					}}
-				/>
-				<main className="h-screen w-screen">
-					<LeftSidebarTrigger />
-					<BlocklyEditor current={!onChooseProject} />
-				</main>
-			</SidebarProvider>
+			<PopupProvider>
+				<Toaster />
+				<SidebarProvider className="h-screen w-screen">
+					<LeftSidebar
+						onCloseProject={async () => {
+							await standard_invoke("close_project");
+							setOnChooseProject(true);
+						}}
+					/>
+					<main className="h-screen w-screen">
+						<LeftSidebarTrigger />
+						<BlocklyEditor current={!onChooseProject} />
+					</main>
+				</SidebarProvider>
 
-			<ProjectDialog
-				open={onChooseProject}
-				setOpen={setOnChooseProject}
-			/>
+				<ProjectDialog
+					open={onChooseProject}
+					setOpen={setOnChooseProject}
+				/>
+			</PopupProvider>
 		</ThemeProvider>
 	);
 }

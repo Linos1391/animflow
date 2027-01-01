@@ -1,20 +1,12 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import * as Blockly from "blockly";
 import DarkTheme from "@blockly/theme-dark";
 import "@blockly/toolbox-search";
 
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { standard_invoke } from "@/lib/utils";
 import { getSystemTheme, useTheme } from "@/components/theme-provider";
+import { usePopup } from "./popup-context";
 
 const TOOLBOX_SCALE: number = 0.85;
 const TOOLBOX = {
@@ -26,7 +18,7 @@ const TOOLBOX = {
 			contents: [],
 			cssConfig: {
 				container: "w-full",
-			}
+			},
 		},
 
 		{
@@ -317,8 +309,6 @@ const TOOLBOX = {
 	],
 };
 
-type DialogType = "alert" | "confirm" | "prompt" | null;
-
 type BlocklyEditorProps = {
 	current: boolean;
 };
@@ -330,27 +320,7 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 	const { theme } = useTheme();
 	let actualTheme = theme === "system" ? getSystemTheme() : theme;
 
-	const [dialogType, setDialogType] = useState<DialogType>(null);
-	const [dialogOpen, setDialogOpen] = useState<boolean>(false);
-	const [dialogMessage, setDialogMessage] = useState<string | null>(null);
-	const [dialogValue, setDialogValue] = useState<string | null>(null);
-	const [dialogCallback, setDialogCallback] = useState<
-		((result?: boolean | string | null) => void) | null
-	>(null);
-
-	function onDialog(
-		type: DialogType,
-		message?: string,
-		defaultValue?: string,
-		callback?: (result?: boolean | string | null) => void,
-	) {
-		setDialogType(type);
-		setDialogMessage(message ?? null);
-		setDialogValue(defaultValue ?? null);
-		setDialogCallback(() => callback ?? null);
-
-		setDialogOpen(type != null);
-	}
+	const { callPopup } = usePopup();
 
 	useLayoutEffect(() => {
 		if (!blocklyRef.current) {
@@ -418,16 +388,44 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 		}
 
 		Blockly.dialog.setAlert((message, callback?) => {
-			onDialog("alert", message, undefined, callback);
+			callPopup({
+				type: "alert",
+				title: message,
+				positiveCallback: () => {
+					console.log("alert") // FIXME;
+					callback?.();
+				},
+			});
 		});
 		Blockly.dialog.setConfirm((message, callback?) => {
-			onDialog("confirm", message, undefined, (result) => {
-				callback?.(result as boolean);
+			callPopup({
+				type: "confirm",
+				title: message,
+				positiveCallback: () => {
+					console.log("confirm: positive") //FIXME
+					callback?.(true);
+				},
+				negativeCallback: () => {
+					console.log("confirm: negative") //FIXME
+					callback?.(false);
+				},
 			});
 		});
 		Blockly.dialog.setPrompt((message, defaultValue, callback?) => {
-			onDialog("prompt", message, defaultValue, (result) => {
-				callback?.(result as string | null);
+			callPopup({
+				type: "prompt",
+				title: message,
+				promptDefault: defaultValue,
+				positiveCallback: (args?: unknown) => {
+					console.log("prompt: positive") //FIXME
+					if (typeof args === "string") {
+						callback?.(args);
+					}
+				},
+				negativeCallback: () => {
+					console.log("prompt: negative") //FIXME
+					callback?.(null);
+				},
 			});
 		});
 		Blockly.Toast.show = (_, options) => {
@@ -463,74 +461,10 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 	}, [current, actualTheme]);
 
 	return (
-		<Dialog open={dialogOpen}>
-			{dialogType && (
-				<DialogContent
-					showCloseButton={dialogType === "alert"}
-					onKeyDown={(e: React.KeyboardEvent) => {
-						if (e.key === "Enter") {
-							e.preventDefault();
-							onDialog(null);
-							dialogType === "alert"
-								? dialogCallback?.()
-								: dialogCallback?.(
-										dialogType === "confirm"
-											? true
-											: (dialogValue ?? ""),
-									);
-						}
-					}}
-				>
-					<DialogHeader>
-						<DialogTitle>{dialogMessage}</DialogTitle>
-					</DialogHeader>
-
-					{dialogType === "prompt" && (
-						<Input
-							autoFocus
-							value={dialogValue ?? ""}
-							onChange={(e) => {
-								setDialogValue(e.target.value);
-							}}
-						/>
-					)}
-
-					{dialogType !== "alert" && (
-						<DialogFooter className="justify-end-safe">
-							<Button
-								variant="secondary"
-								onClick={() => {
-									onDialog(null);
-									dialogCallback?.(
-										dialogType === "confirm" ? false : null,
-									);
-								}}
-							>
-								Cancel
-							</Button>
-
-							<Button
-								autoFocus={dialogType === "confirm"}
-								onClick={() => {
-									onDialog(null);
-									dialogCallback?.(
-										dialogType === "confirm"
-											? true
-											: (dialogValue ?? ""),
-									);
-								}}
-							>
-								Confirm
-							</Button>
-						</DialogFooter>
-					)}
-				</DialogContent>
-			)}
-			<div
-				ref={blocklyRef}
-				className="h-full w-full [&_.blocklyMainBackground]:stroke-none!"
-			/>
-		</Dialog>
+		<div
+			ref={blocklyRef}
+			className="h-full w-full [&_.blocklyMainBackground]:stroke-none!"
+		/>
 	);
 }
 export default BlocklyEditor;
