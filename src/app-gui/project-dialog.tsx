@@ -94,7 +94,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 											<Button
 												variant="secondary"
 												aria-label={`Open project ${project_name}`}
-												className="aspect-square h-auto w-full p-0"
+												className="aspect-square h-auto w-full p-0 overflow-hidden"
 												disabled={
 													onCreate ||
 													(Boolean(onRename) &&
@@ -115,12 +115,14 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 												}}
 											>
 												{thumbnail_path ? (
-													<img
-														src={convertFileSrc(
-															thumbnail_path,
-														)}
-														alt={project_name}
-													></img>
+													
+														<img
+															className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75"
+															src={convertFileSrc(
+																thumbnail_path,
+															)}
+															alt={project_name}
+														></img>
 												) : (
 													<Image className="size-1/2" />
 												)}
@@ -237,7 +239,8 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 											"get_valid_project",
 											{
 												projectName:
-													onCreateProject ?? "untitled",
+													onCreateProject ??
+													"untitled",
 											},
 										);
 									if (valid_project) {

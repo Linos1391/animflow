@@ -1,6 +1,6 @@
 pub mod asset_tree;
 pub mod blockly;
-// pub mod converter;
+pub mod convert;
 pub mod error;
 pub mod extension;
 pub mod model;
@@ -39,7 +39,8 @@ pub fn get_invoke_handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> boo
         extension::supported_extensions,
         blockly::update_workspace_json,
         blockly::load_workspace_json,
-        // animflow::converter::upload_files,
+        convert::upload_files_with_paths,
+        convert::upload_files_with_dialog
     ]
 }
 
@@ -48,7 +49,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(
             tauri_plugin_log::Builder::new()
-                .level(tauri_plugin_log::log::LevelFilter::Info)
+                .level(tauri_plugin_log::log::LevelFilter::Debug)
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(3))
                 .build(),
         )

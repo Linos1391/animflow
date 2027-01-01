@@ -113,8 +113,8 @@ impl Project {
         Ok(setting_path)
     }
 
-    pub fn get_asset_tree(&self) -> Result<&AssetTree, BackendError> {
-        if let Some(asset_tree) = self.asset_tree.as_ref() {
+    pub fn get_asset_tree(&mut self) -> Result<&mut AssetTree, BackendError> {
+        if let Some(asset_tree) = self.asset_tree.as_mut() {
             Ok(asset_tree)
         } else {
             Err(BackendError::IoError(io::Error::new(

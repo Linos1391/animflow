@@ -45,6 +45,10 @@ impl AssetTree {
         self.attributes = attributes;
     }
 
+    pub fn get_frame_file(&self, frame_file: &str) -> PathBuf {
+        self.frames_folder.join(frame_file)
+    }
+
     pub fn get_all_frame(&self, frame_file: &str) -> Option<&Vec<PathBuf>> {
         self.tree.get(frame_file)
     }
@@ -60,6 +64,10 @@ impl AssetTree {
         None
     }
 
+    pub fn consume_frames(&mut self, frame_file: &str, frames: &mut Vec<PathBuf>) {
+        self.tree.entry(frame_file.to_string()).or_default().append(frames);
+    }
+
     pub fn get_valid_index(&self, frame_file: &str, index: Option<usize>) -> usize {
         let mut valid_index: usize = match index {
             Some(index) => index,
@@ -71,6 +79,12 @@ impl AssetTree {
             valid_index += 1;
         }
         valid_index
+    }
+
+    pub fn get_valid_path(&self, frame_file: &str, index: Option<usize>) -> PathBuf {
+        self.frames_folder
+            .join(frame_file)
+            .join(frame_format!(self.get_valid_index(frame_file, index)))
     }
 
     pub fn swap_frame(&mut self, frame_file: &str, a: usize, b: usize) -> Result<(), BackendError> {

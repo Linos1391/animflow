@@ -34,6 +34,5 @@ pub fn supported_extensions<'a>() -> Result<Vec<&'a str>, BackendError> {
     extensions.sort_unstable();
     extensions.dedup();
     log::debug!("finish: Retrieve supported extensions");
-    log::info!("Retrieved supported extensions successfully");
     Ok(extensions)
 }

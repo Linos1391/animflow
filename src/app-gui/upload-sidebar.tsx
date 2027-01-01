@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+
 import { Card } from "@/components/ui/card";
 import {
 	Upload,
@@ -7,40 +10,35 @@ import {
 	UploadDropzoneMedia,
 	UploadDropzoneTitle,
 } from "@/components/ui/upload";
+import { localAdapter } from "@uploadcn/core";
 import { standard_invoke } from "@/lib/utils";
-import { UploadAdapter } from "@uploadcn/core";
-import { useUploader } from "@uploadcn/react";
-
-// const AnimflowAdapter: UploadAdapter = {
-// 	name: "animflow",
-
-// 	async upload({ file, signal }) {
-// 		const buffer = await file.arrayBuffer();
-// 		const bytes = Array.from(new Uint8Array(buffer));
-
-// 		if (signal?.aborted) {
-// 			throw new DOMException("Upload aborted", "AbortError");
-// 		}
-
-// 		const savedPath = await standard_invoke<string>("upload_file", {
-// 			filename: file.name,
-// 			data: bytes,
-// 		});
-
-// 		return {
-// 			url: savedPath,
-// 			key: file.name,
-// 		};
-// 	},
-// };
 
 function UploadSidebar() {
-	// let uploader = useUploader({});
+	useEffect(() => {
+		const unlisten = getCurrentWebview().onDragDropEvent(async (event) => {
+			if (event.payload.type === "drop") {
+				await standard_invoke("upload_files_with_paths", {
+					filesPath: event.payload.paths,
+				});
+			}
+		});
+
+		return () => {
+			unlisten.then((fn) => fn());
+		};
+	}, []);
 
 	return (
 		<div className="flex flex-col gap-2 h-full">
-			<Upload>
-				<UploadDropzone size="sm">
+			<Upload adapter={localAdapter()}>
+				<UploadDropzone
+					size="sm"
+					onClick={async (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						await standard_invoke("upload_files_with_dialog");
+					}}
+				>
 					<UploadDropzoneHeader>
 						<UploadDropzoneMedia />
 
