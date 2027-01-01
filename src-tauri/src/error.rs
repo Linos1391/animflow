@@ -1,9 +1,7 @@
 use serde::{Serialize, Serializer};
-use tauri_plugin_log::log;
 
 fn serialize_to_string<T: ToString, S: Serializer>(val: &T, s: S) -> Result<S::Ok, S::Error> {
     let val_str: String = val.to_string();
-    log::error!("{}", &val_str);
     s.serialize_str(&val_str)
 }
 
