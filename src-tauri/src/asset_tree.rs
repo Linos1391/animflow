@@ -1,5 +1,7 @@
 use std::{collections::BTreeMap, fs, io, path::PathBuf};
 
+use tauri_plugin_log::log;
+
 use crate::{error::BackendError, frame_format, model::Attributes, project::Project, TMP_EXT};
 
 #[derive(Debug)]
@@ -45,10 +47,6 @@ impl AssetTree {
         self.attributes = attributes;
     }
 
-    pub fn get_frame_file(&self, frame_file: &str) -> PathBuf {
-        self.frames_folder.join(frame_file)
-    }
-
     pub fn get_all_frame(&self, frame_file: &str) -> Option<&Vec<PathBuf>> {
         self.tree.get(frame_file)
     }
@@ -64,8 +62,15 @@ impl AssetTree {
         None
     }
 
+    pub fn get_frame_file(&self, frame_file: &str) -> PathBuf {
+        self.frames_folder.join(frame_file)
+    }
+
     pub fn consume_frames(&mut self, frame_file: &str, frames: &mut Vec<PathBuf>) {
-        self.tree.entry(frame_file.to_string()).or_default().append(frames);
+        self.tree
+            .entry(frame_file.to_string())
+            .or_default()
+            .append(frames);
     }
 
     pub fn get_valid_index(&self, frame_file: &str, index: Option<usize>) -> usize {
@@ -85,6 +90,47 @@ impl AssetTree {
         self.frames_folder
             .join(frame_file)
             .join(frame_format!(self.get_valid_index(frame_file, index)))
+    }
+
+    pub fn get_valid_frame_file(&self, frame_file: &str) -> Result<String, BackendError> {
+        log::debug!("Start: Create a valid frame file name: {}", frame_file);
+
+        let (mut stem_name, ext) = match frame_file[1..].find('.') {
+            Some(idx) => (
+                frame_file[..idx + 1].to_string(),
+                Some(&frame_file[idx + 2..]),
+            ),
+            None => (frame_file.to_string(), None),
+        };
+
+        while self
+            .frames_folder
+            .join(if let Some(ext) = ext {
+                format!("{}.{}", stem_name, ext)
+            } else {
+                stem_name.clone()
+            })
+            .exists()
+        {
+            if let Some((real_name, index)) = stem_name.rsplit_once("_") {
+                if let Ok(index) = index.parse::<u32>() {
+                    stem_name = format!("{}_{}", real_name, index + 1);
+                    continue;
+                }
+            }
+            // Final fallback point: have never been made `_index`
+            stem_name = format!("{}_1", stem_name);
+        }
+        let valid_frame_file = if let Some(ext) = ext {
+            format!("{}.{}", stem_name, ext)
+        } else {
+            stem_name
+        };
+        log::debug!(
+            "Finish: Create a valid frame file name: {}",
+            valid_frame_file
+        );
+        Ok(valid_frame_file)
     }
 
     pub fn swap_frame(&mut self, frame_file: &str, a: usize, b: usize) -> Result<(), BackendError> {

@@ -24,7 +24,7 @@ use tauri_plugin_log::log;
 fn get_frame_file(asset_tree: &AssetTree, input_path: &Path) -> Result<String, BackendError> {
     match input_path.file_name() {
         Some(frame_file) => {
-            let frame_file = frame_file.to_string_lossy().to_string();
+            let frame_file = asset_tree.get_valid_frame_file(&frame_file.to_string_lossy().to_string())?;
             fs::create_dir(asset_tree.get_frame_file(&frame_file))?; //TODO - maybe a _index?
             Ok(frame_file)
         }
