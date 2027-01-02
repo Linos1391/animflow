@@ -119,7 +119,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 											>
 												{thumbnail_path ? (
 													<img
-														className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75"
+														className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75 transition duration-300 ease-in-out"
 														src={convertFileSrc(
 															thumbnail_path,
 														)}

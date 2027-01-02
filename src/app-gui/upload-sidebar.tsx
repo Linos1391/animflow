@@ -2,16 +2,8 @@ import { useEffect } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 
 import { Card } from "@/components/ui/card";
-import {
-	Upload,
-	UploadDropzone,
-	UploadDropzoneDescription,
-	UploadDropzoneHeader,
-	UploadDropzoneMedia,
-	UploadDropzoneTitle,
-} from "@/components/ui/upload";
-import { localAdapter } from "@uploadcn/core";
 import { standard_invoke } from "@/lib/utils";
+import { Upload } from "lucide-react";
 
 function UploadSidebar() {
 	useEffect(() => {
@@ -30,25 +22,18 @@ function UploadSidebar() {
 
 	return (
 		<div className="flex flex-col gap-2 h-full">
-			<Upload adapter={localAdapter()}>
-				<UploadDropzone
-					size="sm"
-					onClick={async (e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						await standard_invoke("upload_files_with_dialog");
-					}}
-				>
-					<UploadDropzoneHeader>
-						<UploadDropzoneMedia />
-
-						<UploadDropzoneTitle>Dropzone</UploadDropzoneTitle>
-						<UploadDropzoneDescription>
-							Upload images or videos
-						</UploadDropzoneDescription>
-					</UploadDropzoneHeader>
-				</UploadDropzone>
-			</Upload>
+			<div
+				className="outline-dashed outline-1 rounded-lg place-items-center p-4 gap-2 flex flex-col hover:bg-muted hover:outline-muted-foreground transition-colors duration-300 ease-in-out"
+				onClick={async (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					await standard_invoke("upload_files_with_dialog");
+				}}
+			>
+				<Upload className="" />
+				<h2>Dropzone</h2>
+				<p className="text-muted-foreground">Upload images or video</p>
+			</div>
 			<Card className="flex-1"></Card>
 		</div>
 	);
