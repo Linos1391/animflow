@@ -23,7 +23,7 @@ function UploadSidebar() {
 	return (
 		<div className="flex flex-col gap-2 h-full">
 			<div
-				className="outline-dashed outline-1 rounded-lg place-items-center p-4 gap-2 flex flex-col hover:bg-muted hover:outline-muted-foreground transition-colors duration-300 ease-in-out"
+				className="outline-dashed outline-1 rounded-lg place-items-center p-4 gap-2 flex flex-col hover:bg-muted hover:outline-muted-foreground transition-colors duration-300 ease-in-out cursor-pointer"
 				onClick={async (e) => {
 					e.preventDefault();
 					e.stopPropagation();
