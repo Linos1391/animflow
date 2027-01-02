@@ -392,7 +392,6 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 				type: "alert",
 				title: message,
 				positiveCallback: () => {
-					console.log("alert") // FIXME;
 					callback?.();
 				},
 			});
@@ -402,11 +401,9 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 				type: "confirm",
 				title: message,
 				positiveCallback: () => {
-					console.log("confirm: positive") //FIXME
 					callback?.(true);
 				},
 				negativeCallback: () => {
-					console.log("confirm: negative") //FIXME
 					callback?.(false);
 				},
 			});
@@ -417,13 +414,11 @@ function BlocklyEditor({ current }: BlocklyEditorProps) {
 				title: message,
 				promptDefault: defaultValue,
 				positiveCallback: (args?: unknown) => {
-					console.log("prompt: positive") //FIXME
 					if (typeof args === "string") {
 						callback?.(args);
 					}
 				},
 				negativeCallback: () => {
-					console.log("prompt: negative") //FIXME
 					callback?.(null);
 				},
 			});
