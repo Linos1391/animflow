@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useState } from "react";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -97,7 +98,9 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 								<DialogTitle>{dialogTitle}</DialogTitle>
 							)}
 							{dialogDescription && (
-								<DialogTitle>{dialogDescription}</DialogTitle>
+								<DialogDescription>
+									{dialogDescription}
+								</DialogDescription>
 							)}
 						</DialogHeader>
 
