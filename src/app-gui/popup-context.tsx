@@ -1,4 +1,10 @@
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, {
+	createContext,
+	useCallback,
+	useContext,
+	useRef,
+	useState,
+} from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -54,6 +60,8 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 		callbackType | undefined
 	>(undefined);
 
+	const cancelRef = useRef(null);
+
 	const [popupType, setPopupType] = useState<PopupType>(null);
 	const callPopup = useCallback(
 		({ ...args }: callPopupArgs) => {
@@ -86,7 +94,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 					<DialogContent
 						showCloseButton={popupType === "alert"}
 						onKeyDown={(e: React.KeyboardEvent) => {
-							if (e.key === "Enter") {
+							if (e.key === "Enter" && cancelRef.current !== document.activeElement) {
 								e.preventDefault();
 								setPopupType(null);
 								dialogPositiveCallback?.(dialogPrompt);
@@ -117,6 +125,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 						{popupType !== "alert" && (
 							<DialogFooter className="justify-end-safe">
 								<Button
+									ref={cancelRef}
 									variant="secondary"
 									onClick={() => {
 										setPopupType(null);
