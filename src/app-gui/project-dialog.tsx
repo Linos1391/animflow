@@ -24,6 +24,7 @@ import {
 	ContextMenuItem,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { usePopup } from "./popup-context";
 
 type ProjectDialogProps = {
 	open: boolean;
@@ -38,6 +39,8 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 	const [onRenameDest, setOnRenameDest] = useState<string | null>(null);
 	const createInputRef = useRef<HTMLInputElement>(null);
 	const renameInputRef = useRef<HTMLInputElement>(null);
+
+	const { callPopup } = usePopup();
 
 	const recheckProjects = useCallback(async () => {
 		const updatedProjects =
@@ -115,14 +118,13 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 												}}
 											>
 												{thumbnail_path ? (
-													
-														<img
-															className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75"
-															src={convertFileSrc(
-																thumbnail_path,
-															)}
-															alt={project_name}
-														></img>
+													<img
+														className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75"
+														src={convertFileSrc(
+															thumbnail_path,
+														)}
+														alt={project_name}
+													></img>
 												) : (
 													<Image className="size-1/2" />
 												)}
@@ -162,14 +164,23 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 										<ContextMenuItem
 											variant="destructive"
 											onClick={async () => {
-												await standard_invoke(
-													"remove_project",
-													{
-														projectName:
-															project_name,
-													},
-												);
-												await recheckProjects();
+												callPopup({
+													type: "confirm",
+													title: `Remove project ${project_name}?`,
+													description:
+														"This action cannot be revert.",
+													positiveCallback:
+														async () => {
+															await standard_invoke(
+																"remove_project",
+																{
+																	projectName:
+																		project_name,
+																},
+															);
+															await recheckProjects();
+														},
+												});
 											}}
 										>
 											<Trash />
