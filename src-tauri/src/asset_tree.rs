@@ -1,8 +1,11 @@
-use std::{collections::BTreeMap, fs, io, path::PathBuf};
+use std::{collections::BTreeMap, fs, io, ops::DerefMut, path::PathBuf};
 
+use tauri::{Manager, Runtime};
 use tauri_plugin_log::log;
 
-use crate::{error::BackendError, frame_format, model::Attributes, project::Project, TMP_EXT};
+use crate::{
+    error::BackendError, frame_format, model::Attributes, project::Project, GlobalState, TMP_EXT,
+};
 
 #[derive(Debug)]
 pub struct AssetTree {
@@ -45,6 +48,10 @@ impl AssetTree {
 
     pub fn modify_attribute(&mut self, attributes: Attributes) {
         self.attributes = attributes;
+    }
+
+    pub fn get_all(&self) -> &BTreeMap<String, Vec<PathBuf>> {
+        &self.tree
     }
 
     pub fn get_all_frame(&self, frame_file: &str) -> Option<&Vec<PathBuf>> {
@@ -155,6 +162,27 @@ impl AssetTree {
         Err(BackendError::from(io::Error::new(
             io::ErrorKind::InvalidInput,
             format!("Failed to swap between frame {} and frame {}", a, b),
+        )))
+    }
+}
+
+#[tauri::command]
+pub fn get_uploaded_assets<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<BTreeMap<String, Vec<PathBuf>>, BackendError> {
+    if let Some(project) = app
+        .state::<GlobalState>()
+        .project
+        .lock()
+        .unwrap()
+        .deref_mut()
+    {
+        let asset_tree = project.get_asset_tree()?;
+        Ok(asset_tree.get_all().clone())
+    } else {
+        Err(BackendError::IoError(io::Error::new(
+            io::ErrorKind::NotFound,
+            "Cannot find project",
         )))
     }
 }

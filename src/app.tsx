@@ -19,6 +19,7 @@ function App() {
 				<Toaster />
 				<SidebarProvider className="h-screen w-screen">
 					<LeftSidebar
+					current={!onChooseProject} 
 						onCloseProject={async () => {
 							await standard_invoke("close_project");
 							setOnChooseProject(true);

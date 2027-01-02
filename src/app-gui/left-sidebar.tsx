@@ -44,10 +44,11 @@ export function LeftSidebarTrigger({
 }
 
 type LeftSidebarProps = {
+	current: boolean,
 	onCloseProject: () => void;
 };
 
-function LeftSidebar({ onCloseProject }: LeftSidebarProps) {
+function LeftSidebar({ current, onCloseProject }: LeftSidebarProps) {
 	const { theme, setTheme } = useTheme();
 	// Light -> Dark -> System
 	function future_theme(): Theme {
@@ -63,7 +64,7 @@ function LeftSidebar({ onCloseProject }: LeftSidebarProps) {
 			<SidebarContent>
 				<Tabs defaultValue="upload" className="w-full h-full p-2">
 					<TabsContent value="upload">
-						<UploadSidebar />
+						<UploadSidebar current={current} />
 					</TabsContent>
 					<TabsContent value="setting">
 						<SettingSidebar />

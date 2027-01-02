@@ -86,22 +86,22 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 
 				<div className="grid gap-4 grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
 					{Object.entries(projects).map(
-						([project_name, thumbnail_path]) => (
+						([projectName, thumbnailPath]) => (
 							<div
 								className="w-full max-w-30 min-w-15 justify-self-center"
-								key={project_name}
+								key={projectName}
 							>
 								<ContextMenu disabled={Boolean(onRename)}>
 									<ContextMenuTrigger
 										render={
 											<Button
 												variant="secondary"
-												aria-label={`Open project ${project_name}`}
+												aria-label={`Open project ${projectName}`}
 												className="aspect-square h-auto w-full p-0 overflow-hidden"
 												disabled={
 													onCreate ||
 													(Boolean(onRename) &&
-														project_name !==
+														projectName !==
 															onRename)
 												}
 												onClick={async () => {
@@ -110,20 +110,20 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 															"open_project",
 															{
 																projectName:
-																	project_name,
+																	projectName,
 															},
 														);
 														setOpen(false);
 													}
 												}}
 											>
-												{thumbnail_path ? (
+												{thumbnailPath ? (
 													<img
 														className="inset-0 h-full w-full object-cover opacity-100 hover:opacity-75 transition duration-300 ease-in-out"
 														src={convertFileSrc(
-															thumbnail_path,
+															thumbnailPath,
 														)}
-														alt={project_name}
+														alt={projectName}
 													></img>
 												) : (
 													<Image className="size-1/2" />
@@ -140,7 +140,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 									>
 										<ContextMenuItem
 											onClick={() => {
-												setOnRename(project_name);
+												setOnRename(projectName);
 											}}
 										>
 											<Pencil />
@@ -152,7 +152,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 													"duplicate_project",
 													{
 														projectName:
-															project_name,
+															projectName,
 													},
 												);
 												await recheckProjects();
@@ -166,7 +166,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 											onClick={async () => {
 												callPopup({
 													type: "confirm",
-													title: `Remove project ${project_name}?`,
+													title: `Remove project ${projectName}?`,
 													description:
 														"This action cannot be revert.",
 													positiveCallback:
@@ -175,7 +175,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 																"remove_project",
 																{
 																	projectName:
-																		project_name,
+																		projectName,
 																},
 															);
 															await recheckProjects();
@@ -188,7 +188,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 										</ContextMenuItem>
 									</ContextMenuContent>
 								</ContextMenu>
-								{onRename && onRename === project_name ? (
+								{onRename && onRename === projectName ? (
 									<form
 										onSubmit={async (e) => {
 											e.preventDefault();
@@ -232,7 +232,7 @@ function ProjectDialog({ open, setOpen }: ProjectDialogProps) {
 									</form>
 								) : (
 									<span className="block w-full line-clamp-2 text-center text-sm font-medium mt-1">
-										{project_name}
+										{projectName}
 									</span>
 								)}
 							</div>

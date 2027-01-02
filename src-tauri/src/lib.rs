@@ -28,6 +28,7 @@ pub struct GlobalState {
 
 pub fn get_invoke_handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + 'static {
     tauri::generate_handler![
+        asset_tree::get_uploaded_assets,
         project::get_projects,
         project::get_valid_project,
         project::open_project,
